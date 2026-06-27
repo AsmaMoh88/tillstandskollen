@@ -1,65 +1,97 @@
-import Image from "next/image";
+import { signIn } from '../auth'
 
-export default function Home() {
+interface PageProps {
+  searchParams: Promise<{ error?: string }>
+}
+
+export default async function LoginPage({ searchParams }: PageProps) {
+  const { error } = await searchParams
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#1A3C8F] px-4">
+      <div className="w-full max-w-sm flex flex-col items-center gap-8">
+        {/* Logo / Brand */}
+        <div className="text-center">
+          <h1 className="text-4xl font-bold text-white tracking-tight">
+            Tillståndskollen
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-3 text-blue-200 text-base">
+            Alltid koll på vem som har tillgång till vad
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Organisation not registered */}
+        {error === 'access_denied' && (
+          <div className="w-full bg-red-50 border border-red-200 rounded-xl px-5 py-4 text-sm text-red-800 text-center leading-relaxed">
+            Din organisation har inte tillgång till Tillståndskollen.
+            <br />
+            Kontakta MAQ Techs på{' '}
+            <a
+              href="mailto:support@maqtechs.com"
+              className="font-semibold underline hover:text-red-900"
+            >
+              support@maqtechs.com
+            </a>
+          </div>
+        )}
+
+        {/* User not pre-approved */}
+        {error === 'user_not_approved' && (
+          <div className="w-full bg-red-50 border border-red-200 rounded-xl px-5 py-4 text-sm text-red-800 text-center leading-relaxed">
+            Ditt konto har inte tillgång till Tillståndskollen.
+            <br />
+            Kontakta MAQ Techs på{' '}
+            <a
+              href="mailto:support@maqtechs.com"
+              className="font-semibold underline hover:text-red-900"
+            >
+              support@maqtechs.com
+            </a>
+          </div>
+        )}
+
+        {/* Login card */}
+        <div className="w-full bg-white rounded-2xl shadow-xl p-8 flex flex-col items-center gap-6">
+          <div className="text-center">
+            <p className="text-gray-600 text-sm">
+              Logga in med ditt Microsoft 365-konto för att komma igång.
+            </p>
+          </div>
+
+          <form
+            action={async () => {
+              'use server'
+              await signIn('microsoft-entra-id', { redirectTo: '/dashboard' })
+            }}
+            className="w-full"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button
+              type="submit"
+              className="w-full flex items-center justify-center gap-3 px-5 py-3 rounded-xl text-sm font-semibold text-white bg-[#1A3C8F] hover:bg-[#163272] active:bg-[#122a5c] transition-colors"
+            >
+              {/* Microsoft logo */}
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 21 21"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+                <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+                <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+                <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+              </svg>
+              Logga in med Microsoft
+            </button>
+          </form>
         </div>
-      </main>
+      </div>
+
+      {/* Footer */}
+      <footer className="absolute bottom-6 text-center text-blue-300 text-xs">
+        Byggt av MAQ Techs AB &middot; maqtechs.com
+      </footer>
     </div>
-  );
+  )
 }
