@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { resolveFlag, exceptionFlag } from '../actions'
-import { FLAG_TYPE_LABEL } from '../../../lib/utils/tenant'
+import { FLAG_TYPE_LABEL } from '../../../lib/utils/labels'
 
 export interface Flag {
   id: string

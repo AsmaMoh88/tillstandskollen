@@ -4,7 +4,7 @@ import { auth } from '../../../auth'
 import { supabaseAdmin } from '../../../lib/supabase/server'
 import { FlagsTable, type Flag } from '../components/flags-table'
 import { resolveTenant } from '../../../lib/utils/tenant'
-import { FLAG_TYPE_LABEL, SEVERITY_LABEL } from '../../../lib/utils/tenant'
+import { FLAG_TYPE_LABEL, SEVERITY_LABEL } from '../../../lib/utils/labels'
 
 interface PageProps {
   searchParams: Promise<{
@@ -54,9 +54,6 @@ export default async function FlagsPage({ searchParams }: PageProps) {
   }))
 
   // Build filter hrefs (preserve tenant param)
-  const base = `/dashboard/flags${tenantParam}`
-  const baseWithQ = tenantParam ? base + '&' : base + '?'
-
   function withFilter(key: string, value: string) {
     const parts: string[] = []
     if (isMaqAdmin) parts.push(`tenant=${tenant!.id}`)
